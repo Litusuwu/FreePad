@@ -64,13 +64,16 @@ struct RootView: View {
                         withAnimation(model.springAnimation) { model.isEditing = false }
                     } label: {
                         Text("Listo")
-                            .font(.system(size: 14, weight: .semibold))
-                            .padding(.horizontal, 16)
-                            .frame(height: 32)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.28), radius: 2, y: 0.5)
+                            .padding(.horizontal, 18)
+                            .frame(height: SearchField.height)
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(model.settings.glass.interactive(), in: .capsule)
+                    .glassEffect(SearchField.glass(model.settings), in: .capsule)
+                    .overlay(GlassRim().allowsHitTesting(false))
                     .glassEffectID("done", in: glassNamespace)
                 }
             }
@@ -83,14 +86,26 @@ struct RootView: View {
 struct SearchField: View {
     let model: LaunchpadModel
 
+    static let height: CGFloat = 38
+
+    /// Vidrio transparente (refracta lo que hay detrás) en vez del regular,
+    /// que en modo oscuro queda como una pastilla gris casi opaca.
+    static func glass(_ settings: AppSettings) -> Glass {
+        var g: Glass = .clear
+        // Oscurecido leve: el vidrio claro sobre fondos claros deja el texto
+        // blanco sin contraste.
+        g = g.tint(settings.tint.color?.opacity(0.32) ?? .black.opacity(0.16))
+        return g.interactive()
+    }
+
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.75))
             ZStack(alignment: .leading) {
                 if model.query.isEmpty {
-                    Text("Buscar").foregroundStyle(.secondary)
+                    Text("Buscar").foregroundStyle(.white.opacity(0.62))
                 } else {
                     HStack(spacing: 1) {
                         Text(model.query)
@@ -110,17 +125,36 @@ struct SearchField: View {
             Spacer(minLength: 0)
             if !model.query.isEmpty {
                 Button { model.query = ""; model.querySelected = false } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.6))
                 }
                 .buttonStyle(.plain)
                 .transition(.scale.combined(with: .opacity))
             }
         }
-        .font(.system(size: 14))
-        .padding(.horizontal, 12)
-        .frame(width: 270, height: 32)
-        .glassEffect(model.settings.glass.interactive(), in: .capsule)
-        .animation(.spring(response: 0.25, dampingFraction: 0.85), value: model.query.isEmpty)
+        .font(.system(size: 15, weight: .medium))
+        .shadow(color: .black.opacity(0.28), radius: 2, y: 0.5)
+        .padding(.horizontal, 14)
+        .frame(width: model.query.isEmpty ? 300 : 340, height: Self.height)
+        .glassEffect(Self.glass(model.settings), in: .capsule)
+        .overlay(GlassRim().allowsHitTesting(false))
+        .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+        .animation(.spring(response: 0.35, dampingFraction: 0.78), value: model.query.isEmpty)
+    }
+}
+
+/// Borde especular: luz arriba, rebote tenue abajo, como el vidrio de macOS 26.
+struct GlassRim: View {
+    var body: some View {
+        Capsule()
+            .strokeBorder(
+                LinearGradient(stops: [
+                    .init(color: .white.opacity(0.55), location: 0),
+                    .init(color: .white.opacity(0.08), location: 0.45),
+                    .init(color: .white.opacity(0.04), location: 0.6),
+                    .init(color: .white.opacity(0.22), location: 1),
+                ], startPoint: .top, endPoint: .bottom),
+                lineWidth: 1)
+            .blendMode(.plusLighter)
     }
 }
 

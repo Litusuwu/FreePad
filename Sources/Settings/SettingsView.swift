@@ -11,6 +11,8 @@ struct SettingsView: View {
     @State private var monitor: Any?
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var systemPinchOn = SystemPinchGesture.isEnabled
+    @State private var systemPinchOwned = SystemPinchGesture.wasDisabledByFreePad
 
     var body: some View {
         Form {
@@ -73,9 +75,23 @@ struct SettingsView: View {
                         Slider(value: $settings.pinchSensitivity, in: 0 ... 1)
                             .frame(width: 180)
                     }
-                    Text("El gesto “Apps” del sistema debe estar desactivado (Ajustes del Sistema > Trackpad > Más gestos) para que no se abran los dos.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    if systemPinchOn {
+                        LabeledContent {
+                            Button("Desactivar") { SystemPinchGesture.disable(); refreshSystemPinch() }
+                        } label: {
+                            Text("El gesto “Apps” de macOS usa el mismo pellizco: se abrirían los dos.")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                        }
+                    } else if systemPinchOwned {
+                        LabeledContent {
+                            Button("Restaurar") { SystemPinchGesture.restore(); refreshSystemPinch() }
+                        } label: {
+                            Text("FreePad desactivó el gesto “Apps” de macOS para que no se abran los dos.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 if !pinchAvailable {
                     Text("MultitouchSupport no está disponible en esta versión de macOS.")
@@ -110,8 +126,15 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear { refreshSystemPinch() }
+        .onChange(of: settings.pinchEnabled) { refreshSystemPinch() }
         .frame(width: 460)
         .onDisappear { stopRecording() }
+    }
+
+    private func refreshSystemPinch() {
+        systemPinchOn = SystemPinchGesture.isEnabled
+        systemPinchOwned = SystemPinchGesture.wasDisabledByFreePad
     }
 
     private func toggleRecording() {

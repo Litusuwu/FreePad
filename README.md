@@ -57,9 +57,11 @@ and 120 Hz animations.
 | **Trackpad pinch** | Pinch in with 4–5 fingers to open, spread to close. |
 | **Esc** | Closes FreePad (or a folder / edit mode first). |
 
-> [!TIP]
-> To avoid opening both FreePad and the system *Apps* view, turn off
-> the *Apps* gesture in *System Settings › Trackpad › More Gestures*.
+### No clash with the system *Apps* gesture
+
+macOS 26 opens *Apps* with the same 4–5 finger pinch. On first launch FreePad offers to turn the system gesture
+off, so only FreePad opens. It saves your previous trackpad settings and gives them back if you choose
+**Restore** in Settings or turn off FreePad's own pinch. No extra permission is needed.
 
 ## Installation
 

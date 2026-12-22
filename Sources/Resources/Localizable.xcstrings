@@ -71,6 +71,16 @@
         }
       }
     },
+    "Ahora no": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        }
+      }
+    },
     "Ajustes de FreePad": {
       "localizations": {
         "en": {
@@ -253,6 +263,26 @@
         }
       }
     },
+    "Desactivar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn Off"
+          }
+        }
+      }
+    },
+    "Desactivar gesto del sistema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn Off System Gesture"
+          }
+        }
+      }
+    },
     "Desarrollo": {
       "extractionState": "manual",
       "localizations": {
@@ -326,12 +356,12 @@
         }
       }
     },
-    "El gesto “Apps” del sistema debe estar desactivado (Ajustes del Sistema > Trackpad > Más gestos) para que no se abran los dos.": {
+    "El gesto “Apps” de macOS usa el mismo pellizco: se abrirían los dos.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The system “Apps” gesture must be turned off (System Settings > Trackpad > More Gestures) so both don’t open at once."
+            "value": "The macOS “Apps” gesture uses the same pinch, so both would open."
           }
         }
       }
@@ -436,6 +466,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photography"
+          }
+        }
+      }
+    },
+    "FreePad desactivó el gesto “Apps” de macOS para que no se abran los dos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreePad turned off the macOS “Apps” gesture so they don’t both open."
+          }
+        }
+      }
+    },
+    "FreePad se abre pellizcando con 4 o 5 dedos, el mismo gesto que abre “Apps” en macOS. Si los dos están activos, se abren a la vez. Puedes volver a activarlo en los Ajustes de FreePad.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FreePad opens when you pinch with 4 or 5 fingers, the same gesture that opens “Apps” in macOS. If both are on, they open at the same time. You can turn it back on in FreePad Settings."
           }
         }
       }
@@ -808,6 +858,16 @@
         }
       }
     },
+    "Restaurar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
     "Rosa": {
       "localizations": {
         "en": {
@@ -1009,6 +1069,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Glass"
+          }
+        }
+      }
+    },
+    "¿Desactivar el gesto “Apps” de macOS?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off the macOS “Apps” gesture?"
           }
         }
       }

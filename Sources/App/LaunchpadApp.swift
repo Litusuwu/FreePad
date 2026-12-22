@@ -94,6 +94,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let self else { return }
                 self.model.updateApps(apps)
                 catalog.startWatching()
+                // El aviso del gesto va antes de mostrar FreePad (si no, quedaría tapado)
+                self.offerToDisableSystemPinchIfNeeded()
                 if showWhenReady { self.overlay.show() }
             }
         }
@@ -117,6 +119,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    // MARK: gesto del sistema
+
+    /// Primer arranque: el gesto "Apps" de macOS usa el mismo pellizco que FreePad.
+    /// Se pregunta una sola vez; después se puede cambiar en Ajustes.
+    private func offerToDisableSystemPinchIfNeeded() {
+        let askedKey = "systemPinchAsked"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: askedKey), settings.pinchEnabled,
+              PinchDetector.shared.isAvailable, SystemPinchGesture.isEnabled else { return }
+        defaults.set(true, forKey: askedKey)
+        let alert = NSAlert()
+        alert.messageText = String(localized: "¿Desactivar el gesto “Apps” de macOS?")
+        alert.informativeText = String(localized: "FreePad se abre pellizcando con 4 o 5 dedos, el mismo gesto que abre “Apps” en macOS. Si los dos están activos, se abren a la vez. Puedes volver a activarlo en los Ajustes de FreePad.")
+        alert.addButton(withTitle: String(localized: "Desactivar gesto del sistema"))
+        alert.addButton(withTitle: String(localized: "Ahora no"))
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn { SystemPinchGesture.disable() }
+    }
 
     // MARK: ajustes
 

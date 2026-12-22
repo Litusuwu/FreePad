@@ -77,7 +77,14 @@ final class AppSettings {
         NSApp.terminate(nil)
     }
 
-    var pinchEnabled: Bool { didSet { save("pinchEnabled", pinchEnabled); onPinchChange?() } }
+    var pinchEnabled: Bool {
+        didSet {
+            save("pinchEnabled", pinchEnabled)
+            // Sin el pellizco de FreePad, devolver el gesto "Apps" del sistema si lo habíamos quitado
+            if !pinchEnabled, oldValue, SystemPinchGesture.wasDisabledByFreePad { SystemPinchGesture.restore() }
+            onPinchChange?()
+        }
+    }
     /// 0 = poco sensible (hay que cerrar mucho los dedos), 1 = muy sensible
     var pinchSensitivity: Double { didSet { save("pinchSensitivity", pinchSensitivity); onPinchChange?() } }
 

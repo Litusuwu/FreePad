@@ -4,7 +4,7 @@ import SwiftUI
 /// Órdenes de depuración para ver animaciones sin ratón (capturas desde la terminal).
 /// Solo con el registro de depuración activado (defaults write io.github.litusuwu.FreePad debugLog -bool true).
 /// Se envían como notificación distribuida "io.github.litusuwu.freepad.debug" con la orden en `object`:
-///   show · hide · edit · done · page <n> · search <texto> · folder <casilla> · drag <desde> <hasta> <segundos> <espera> (casillas de la página visible)
+///   show · hide · edit · done · page <n> · search <texto> · folder <casilla> · syspinch off|restore|status · drag <desde> <hasta> <segundos> <espera> (casillas de la página visible)
 @MainActor
 final class DebugHooks {
     private let overlay: OverlayController
@@ -35,6 +35,10 @@ final class DebugHooks {
         case "done": withAnimation(model.springAnimation) { model.isEditing = false }
         case "page" where parts.count >= 2: model.pager.jump(to: Int(parts[1]) ?? 0)
         case "go" where parts.count >= 2: model.pager.go(to: Int(parts[1]) ?? 0)
+        case "syspinch" where parts.count >= 2:
+            if parts[1] == "off" { SystemPinchGesture.disable() }
+            if parts[1] == "restore" { SystemPinchGesture.restore() }
+            DebugLog.write("syspinch enabled=\(SystemPinchGesture.isEnabled) owned=\(SystemPinchGesture.wasDisabledByFreePad)")
         case "search": model.query = parts.dropFirst().joined(separator: " ")
         case "folder" where parts.count >= 2:
             let page = model.pager.page

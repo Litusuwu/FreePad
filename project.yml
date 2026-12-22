@@ -1,0 +1,92 @@
+name: FreePad
+options:
+  bundleIdPrefix: io.github.litusuwu
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: es
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_APP_SANDBOX: NO
+    DEAD_CODE_STRIPPING: YES
+
+targets:
+  FreePad:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+        excludes:
+          - "Resources/FreePad.icon"
+          - "Resources/FreePad.icon/**"
+      # Icono de Icon Composer (capas + Liquid Glass; variantes clara, oscura y tintada)
+      - path: Sources/Resources/FreePad.icon
+        type: file
+        buildPhase: resources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleName: FreePad
+        CFBundleDisplayName: FreePad
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHumanReadableCopyright: "MIT License"
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "26.0"
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+        CFBundleIconFile: FreePad
+        CFBundleLocalizations: [es, en]
+        # Icono por capas (Icon Composer): el Dock elige la variante clara, oscura o tintada
+        CFBundleIconName: FreePad
+        # Agente en segundo plano: sin punto de "abierta" en el Dock ni barra de menús propia
+        LSUIElement: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.litusuwu.FreePad
+        PRODUCT_NAME: FreePad
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: FreePad
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_TESTABILITY: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+  FreePadTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: FreePad
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FreePad.app/Contents/MacOS/FreePad"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  FreePad:
+    build:
+      targets:
+        FreePad: all
+        FreePadTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - FreePadTests
+    profile:
+      config: Release

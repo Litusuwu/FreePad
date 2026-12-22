@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/grid.png" alt="FreePad app grid" width="900">
+  <img src="docs/screenshots/desktop.png" alt="FreePad app grid on the desktop, with the Dock" width="900">
 </p>
 
 ## Why

@@ -27,16 +27,49 @@ final class MenuBarCoverPanel: NSPanel {
 struct MenuBarCoverView: View {
     let model: LaunchpadModel
 
+    /// La franja baja un poco más que la barra y se funde con la ventana principal en ese tramo,
+    /// para que no se vea un corte recto.
+    static let feather: CGFloat = 14
+
+    /// La barra de menús de macOS 26 oscurece un poco lo que hay detrás (≈ 5,6 %, medido en capturas),
+    /// así que su desenfoque sale más oscuro que el de la ventana principal. En la franja se usa
+    /// menos velo negro para compensarlo.
+    private static let menuBarShade: Double = 0.944
+
     var body: some View {
-        // El fondo completo, alineado arriba y recortado a la altura de la franja
-        BackdropFill(model: model)
-            .frame(width: model.screenSize.width, height: model.screenSize.height)
-            .frame(width: model.screenSize.width, height: model.menuBarCoverHeight, alignment: .top)
-            .clipped()
-            .opacity(model.presented ? 1 : 0)
-            .contentShape(Rectangle())
-            .onTapGesture { model.backgroundTapped() }
-            .ignoresSafeArea()
-            .environment(\.colorScheme, .dark)
+        let bar = model.menuBarCoverHeight
+        let total = bar + Self.feather
+        let solid = total > 0 ? bar / total : 1
+        let live = model.settings.liveBackdrop || model.backdrop == nil
+
+        ZStack(alignment: .top) {
+            if live {
+                // Desenfoque propio de lo que hay bajo la franja: en el tramo de fundido es la propia
+                // ventana principal (ya velada), así que el velo se desvanece hacia abajo.
+                BehindWindowBlur()
+                let mainVeil = model.settings.liveBackdrop ? 0.10 : 0.16
+                let veil = max(0, 1 - (1 - mainVeil) / Self.menuBarShade)
+                LinearGradient(stops: [.init(color: .black.opacity(veil), location: 0),
+                                       .init(color: .black.opacity(veil), location: solid),
+                                       .init(color: .black.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            } else {
+                // Fondo de pantalla desenfocado: la misma imagen que la ventana principal, alineada arriba
+                BackdropFill(model: model)
+                    .frame(width: model.screenSize.width, height: model.screenSize.height)
+                    .frame(width: model.screenSize.width, height: total, alignment: .top)
+                    .clipped()
+            }
+        }
+        .frame(width: model.screenSize.width, height: total)
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0),
+                                     .init(color: .black, location: solid),
+                                     .init(color: .clear, location: 1)],
+                             startPoint: .top, endPoint: .bottom))
+        .opacity(model.presented ? 1 : 0)
+        .contentShape(Rectangle())
+        .onTapGesture { model.backgroundTapped() }
+        .ignoresSafeArea()
+        .environment(\.colorScheme, .dark)
     }
 }

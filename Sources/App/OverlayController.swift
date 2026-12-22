@@ -310,7 +310,8 @@ final class OverlayController {
         // Con ocultación automática visibleFrame no la descuenta: usar el grosor de la barra / muesca
         let coverHeight = max(model.menuBarHeight, NSStatusBar.system.thickness, screen.safeAreaInsets.top) + 1
         model.menuBarCoverHeight = coverHeight
-        menuBarCover.setFrame(NSRect(x: frame.minX, y: frame.maxY - coverHeight, width: frame.width, height: coverHeight),
+        let coverTotal = coverHeight + MenuBarCoverView.feather
+        menuBarCover.setFrame(NSRect(x: frame.minX, y: frame.maxY - coverTotal, width: frame.width, height: coverTotal),
                               display: false)
         model.dock = DockVisibility.insets(for: screen)
         model.dockRect = DockVisibility.localDockRect(on: screen)

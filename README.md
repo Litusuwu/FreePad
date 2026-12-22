@@ -98,7 +98,11 @@ make dmg       # build dist/FreePad-<version>.dmg
 Open in Xcode with `make project && open FreePad.xcodeproj`.
 
 `make build` signs with the first *Apple Development* certificate in your keychain if there is one
-(so the Accessibility grant survives rebuilds) and falls back to ad-hoc signing. `make dmg` always signs ad-hoc.
+(so the Accessibility grant survives rebuilds) and falls back to ad-hoc signing. `make dmg` always does a clean ad-hoc-signed build with FreePad's own icon.
+
+Prefer the system *Apps* icon on your own Mac? `make install ICON=apps` copies it from
+`/System/Applications/Apps.app` at build time. It is Apple's artwork, so it is never committed or shipped in the DMG
+(`make-dmg.sh` refuses such a build).
 
 ## How it works
 

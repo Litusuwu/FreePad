@@ -1,13 +1,16 @@
 # Requiere Xcode 26 (sudo xcode-select -s /Applications/Xcode.app) y XcodeGen (brew install xcodegen)
-DERIVED := build
-APP := $(DERIVED)/Build/Products/Release/FreePad.app
+DERIVED ?= build
+APP = $(DERIVED)/Build/Products/Release/FreePad.app
 VERSION := $(shell awk -F'"' '/MARKETING_VERSION:/ {print $$2; exit}' project.yml)
 DMG := dist/FreePad-$(VERSION).dmg
 
 # Firma con el primer certificado "Apple Development" del llavero (si hay): así el permiso
 # de Accesibilidad sobrevive a cada recompilación. Sin certificado, firma ad-hoc ("-").
 SIGN_ID ?= $(or $(shell security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ {print $$2; exit}'),-)
-SIGN = CODE_SIGN_IDENTITY=$(SIGN_ID) CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
+# make install ICON=apps → usa el icono de la app "Apps" del sistema (solo en tu Mac, nunca en el DMG)
+ICON ?= freepad
+ICON_FLAG = $(if $(filter apps,$(ICON)),FREEPAD_SYSTEM_ICON=1 FREEPAD_ICON_NAME=AppIcon ASSETCATALOG_COMPILER_APPICON_NAME=,FREEPAD_SYSTEM_ICON=0 FREEPAD_ICON_NAME=FreePad)
+SIGN = $(ICON_FLAG) CODE_SIGN_IDENTITY=$(SIGN_ID) CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
 
 .PHONY: project build debug test run install dmg clean
 
@@ -34,10 +37,12 @@ install: build
 	cp -R $(APP) /Applications/
 	open /Applications/FreePad.app
 
-# DMG para publicar: firma ad-hoc (no incrusta tu certificado personal en la descarga)
+# DMG para publicar: build limpio aparte, firma ad-hoc (no incrusta tu certificado personal)
+# y siempre con el icono de FreePad
 dmg:
-	$(MAKE) build SIGN_ID=-
-	scripts/make-dmg.sh $(APP) $(DMG)
+	rm -rf build-dist
+	$(MAKE) build SIGN_ID=- ICON=freepad DERIVED=build-dist
+	scripts/make-dmg.sh build-dist/Build/Products/Release/FreePad.app $(DMG)
 
 clean:
-	rm -rf $(DERIVED) FreePad.xcodeproj Launchpad.xcodeproj dist
+	rm -rf $(DERIVED) build-dist FreePad.xcodeproj Launchpad.xcodeproj dist

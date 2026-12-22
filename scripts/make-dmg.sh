@@ -7,6 +7,13 @@ APP="$1"
 OUT="$2"
 NAME="FreePad"
 HERE="$(cd "$(dirname "$0")" && pwd)"
+
+# Nunca publicar un build con el icono del sistema (make ... ICON=apps)
+if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP/Contents/Info.plist")" != "FreePad" ] \
+   || [ -f "$APP/Contents/Resources/AppIcon.icns" ]; then
+    echo "error: $APP lleva el icono de Apps del sistema; compila con ICON=freepad" >&2
+    exit 1
+fi
 WORK="$(mktemp -d)"
 trap 'hdiutil detach "$MNT" -quiet 2>/dev/null || true; rm -rf "$WORK"' EXIT
 

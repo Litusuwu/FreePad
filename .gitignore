@@ -4,3 +4,4 @@ dist/
 Sources/Info.plist
 .DS_Store
 xcuserdata/
+build-dist/

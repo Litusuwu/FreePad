@@ -58,6 +58,11 @@ targets:
         CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: FreePad
         FREEPAD_ICON_NAME: FreePad
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_TESTABILITY: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     postBuildScripts:
       - name: Icono del sistema (solo builds locales con ICON=apps)
         basedOnDependencyAnalysis: false
@@ -74,11 +79,6 @@ targets:
           else
             echo "warning: no se encontró el icono de Apps; se usa el de FreePad"
           fi
-        GENERATE_INFOPLIST_FILE: NO
-        ENABLE_TESTABILITY: YES
-        ENABLE_USER_SCRIPT_SANDBOXING: NO
-        SWIFT_EMIT_LOC_STRINGS: YES
-        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
   FreePadTests:
     type: bundle.unit-test

@@ -45,4 +45,4 @@ dmg:
 	scripts/make-dmg.sh build-dist/Build/Products/Release/FreePad.app $(DMG)
 
 clean:
-	rm -rf $(DERIVED) build-dist FreePad.xcodeproj Launchpad.xcodeproj dist
+	rm -rf $(DERIVED) build-dist FreePad.xcodeproj dist

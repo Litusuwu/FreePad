@@ -90,6 +90,7 @@ Requirements: macOS 26+, **Xcode 26** or later, and [XcodeGen](https://github.co
 ```sh
 brew install xcodegen
 sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -runFirstLaunch   # once per Xcode install, or open Xcode once
 
 make run       # generate the project, build Release and launch
 make test      # unit tests (layout engine, pinch recognizer)
